@@ -1,0 +1,226 @@
+{% extends "guru/dashboard_guru.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manajemen.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mutabaah.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analisis.css') }}">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="manajemen-container">
+    <div class="manajemen-header">
+        <h2><i class="fas fa-chart-line"></i> Dashboard Analisis Perkembangan Santri</h2>
+        <p style="color:#64748b;">Pantau tren grafik komparasi kelompok, ketuntasan surah, kehadiran bulanan, serta radar siswa perlu bimbingan khusus.</p>
+    </div>
+    
+    <div class="glass-panel dropdown-container">
+        <div class="form-group" style="margin: 0;">
+            <select id="analisis-menu-select" class="manajemen-dropdown" onchange="tukarPanelAnalisis(this.value)">
+                <option value="none">-- Pilih Jenis Analisis Data ▼ --</option>
+                <option value="panel-grafi-hafalan">1. Grafik Tren Hafalan Kelompok Halaqoh</option>
+                <option value="panel-grafik-siswa">2. Grafik Riwayat Perkembangan Per Siswa</option>
+                <option value="panel-ranking-siswa">3. Tier List Rangking / Peringkat Santri Terbaik</option>
+                <option value="panel-ketuntasan-surah">4. Data Ketuntasan Hafalan Per Surah (Tasmi')</option>
+                <option value="panel-kehadiran-siswa">5. Detail Presensi Kehadiran Akumulatif Bulanan</option>
+                <option value="panel-siswa-perhatian">6. Daftar Siswa Perlu Perhatian Khusus (Radar)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="analisis-panels-container">
+        
+        <div id="panel-grafi-hafalan" class="panel-analisis-sub" style="display:none;">
+            <div class="glass-panel">
+                <div class="analisis-control-bar">
+                    <div class="analisis-control-group" style="flex-wrap: wrap; gap: 10px;">
+                        <select id="filter-timeframe-grafik" class="analisis-select" onchange="loadDataGrafikHafalan()">
+                            <option value="hari">Rentang Waktu: Harian</option>
+                            <option value="pekan">Rentang Waktu: Mingguan (Pekan)</option>
+                            <option value="bulan">Rentang Waktu: Bulanan</option>
+                        </select>
+                        <select id="filter-metric-grafik" class="analisis-select" onchange="loadDataGrafikHafalan()">
+                            <option value="ayat">Metrik: Akumulasi Jumlah Ayat</option>
+                            <option value="setoran">Metrik: Kuantitas Frekuensi Setoran</option>
+                        </select>
+                    </div>
+                    <span style="font-size:0.72rem; font-weight:700; color:#475569;"><i class="fas fa-layer-group"></i> Komparasi Garis Nama Kelompok Otomatis</span>
+                </div>
+                <div class="chart-container-wrapper">
+                    <canvas id="chartHafalanSiswa"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-grafik-siswa" class="panel-analisis-sub" style="display:none;">
+            <div class="analisis-two-col-layout">
+                <div class="analisis-sidebar-left">
+                    <label style="font-size:0.75rem; font-weight:700; color:#1e293b;"><i class="fas fa-search"></i> Cari Murid:</label>
+                    <input type="text" id="siswa-search-input-box" class="analisis-input" placeholder="Ketik nama santri..." onkeyup="filterTeksSiswaSidebarKiri()" style="width:100%; height:26px !important; margin-bottom:4px;">
+                    
+                    <div class="siswa-scroll-box">
+                        {% for s in semua_siswa %}
+                            <div class="siswa-search-item" data-id="{{ s.id }}" data-nama="{{ s.nama.lower() }}" onclick="pilihTargetSiswaGrafikLive('{{ s.id }}', this)">
+                                {{ s.nama }} <br><small style="color:#64748b; font-weight:500;">{{ s.kelas }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="analisis-main-right">
+                    <div class="glass-panel" style="height:100%; margin:0; display:flex; flex-direction:column; gap:8px;">
+                        <div class="analisis-control-bar" style="margin:0; padding:4px 8px;">
+                            <h4 id="judul-grafik-nama-siswa" style="margin: 0; font-size:0.8rem; color:#4338ca;"><i class="fas fa-chart-line"></i> Diagram Interval Hafalan Siswa</h4>
+                            <select id="filter-siswa-timeframe" class="analisis-select" onchange="loadDataGrafikPerSiswa()" style="height:24px !important;">
+                                <option value="hari">Interval: Per Hari</option>
+                                <option value="pekan">Interval: Per Minggu (Pekan)</option>
+                                <option value="bulan">Interval: Per Bulan</option>
+                            </select>
+                        </div>
+                        <div class="chart-container-wrapper" style="height:180px; flex:none;">
+                            <canvas id="chartSiswaIndividual"></canvas>
+                        </div>
+                        
+                        <div id="box-rekor-puncak-siswa" class="saran-box-histori" style="margin:0; background:#f0fdf4; border-left:3px solid #16a34a; padding:6px 10px; font-size:0.75rem; display:none;">
+                            <i class="fas fa-crown" style="color:#eab308; margin-right:4px;"></i> 
+                            <span id="rekor-text-container">
+                                </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-ranking-siswa" class="panel-analisis-sub" style="display:none;">
+            <div class="glass-panel">
+                <div class="analisis-control-bar">
+                    <div class="analisis-control-group" style="flex-wrap: wrap; gap: 10px; width:100%;">
+                        <label style="color:#eab308; font-weight:800;"><i class="fas fa-trophy"></i> Urutan Peringkat:</label>
+                        <select id="filter-tipe-ranking" class="analisis-select" onchange="loadDataTierListRanking()" style="border: 1px solid #eab308; color:#a16207;">
+                            <option value="avg_ayat">Peringkat Rata-rata Ayat Sekali Setoran</option>
+                            <option value="surah_terbanyak">Peringkat Hafalan Surat Terbanyak (Khatam)</option>
+                        </select>
+                        
+                        <select id="filter-scope-ranking" class="analisis-select" onchange="loadDataTierListRanking()">
+                            <option value="kelompok">Cakupan: Kelompok Saya</option>
+                            <option value="all">Cakupan: Seluruh Sekolah</option>
+                        </select>
+                        <select id="filter-limit-ranking" class="analisis-select" onchange="loadDataTierListRanking()">
+                            <option value="5">Tampilkan 5 Besar</option>
+                            <option value="10">Tampilkan 10 Besar</option>
+                            <option value="30">Tampilkan 30 Besar</option>
+                            <option value="all">Tampilkan Semua</option>
+                        </select>
+                    </div>
+                </div>
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th style="width:10%; text-align:center;">Rank</th>
+                            <th style="width:35%;">Nama Santri</th>
+                            <th style="width:15%;">Kelas</th>
+                            <th id="th-ranking-metrik-dinamis" style="width:20%; text-align:center;">Metrik Utama</th>
+                            <th style="width:20%; text-align:center;">Jumlah Ayat Dihafal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-ranking-siswa"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-ketuntasan-surah" class="panel-analisis-sub" style="display:none;">
+            <div class="glass-panel">
+                <div class="analisis-control-bar" style="justify-content: flex-start;">
+                    <div class="analisis-control-group">
+                        <label style="font-weight: 600;"><i class="fas fa-quran"></i> Pilih Target Surah:</label>
+                        <select id="select-ketuntasan-surah" class="analisis-select" onchange="loadDataKetuntasanSurah()">
+                            <option value="">-- Pilih Surah --</option>
+                            {% for surah in quran_surahs %}
+                                <option value="{{ surah }}">{{ surah }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa</th>
+                            <th>Kelas</th>
+                            <th>Tanggal Tuntas Tasmi'</th>
+                            <th>Predikat Kelulusan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-ketuntasan-surah">
+                        <tr><td colspan="4" style="text-align:center; color:#94a3b8; font-style:italic;">Silakan pilih surah terlebih dahulu.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-kehadiran-siswa" class="panel-analisis-sub" style="display:none;">
+            <div class="glass-panel">
+                <div class="analisis-control-bar" style="justify-content: flex-start;">
+                    <div class="analisis-control-group">
+                        <label style="font-weight: 600;"><i class="fas fa-calendar-alt"></i> Pilih Periode Bulan:</label>
+                        <input type="month" id="input-kehadiran-tanggal" class="analisis-input" onchange="loadDataKehadiranOtotmatis()">
+                    </div>
+                </div>
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa Binaan</th>
+                            <th>Kelas</th>
+                            <th style="text-align:center; width:15%;">Hari Hadir</th>
+                            <th style="text-align:center; width:15%;">Total Halaqoh</th>
+                            <th style="text-align:center; width:20%;">Persentase Kehadiran</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-kehadiran-siswa"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-siswa-perhatian" class="panel-analisis-sub" style="display:none;">
+            <div class="glass-panel">
+                <div class="analisis-control-bar">
+                    <h3 style="color:#dc2626; font-size:0.9rem; margin:0;"><i class="fas fa-exclamation-triangle"></i> Radar Siswa Berpredikat Maqbul/Rasib</h3>
+                </div>
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th>Siswa / Kelas</th>
+                            <th>Tanggal Jurnal</th>
+                            <th>Tipe & Materi</th>
+                            <th>Kondisi Nilai Terakhir</th>
+                            <th>Saran Intervensi Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-siswa-perhatian"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="modal-rekor-surat-master" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+    <div class="glass-panel" style="background:white; width:100%; max-width:450px; max-height:75vh; display:flex; flex-direction:column; padding:15px; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+        <h3 style="color:#0284c7; margin: 0 0 10px 0; font-size:1.1rem;"><i class="fas fa-trophy"></i> Rekor Nilai Tertinggi Per Surat</h3>
+        
+        <div style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:12px;">
+            <table class="rekap-table" style="width:100%; font-size:0.8rem; margin:0;">
+                <thead style="position:sticky; top:0; background:#f8fafc;">
+                    <tr>
+                        <th style="padding:6px; text-align:left;">Nama Surat</th>
+                        <th style="padding:6px; text-align:center; width:130px;">Rekor Tambahan</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-modal-rekor-surat"></tbody>
+            </table>
+        </div>
+        <div style="text-align:right;">
+            <button type="button" class="btn-glass-small" style="background:#64748b; color:white; padding:4px 12px;" onclick="document.getElementById('modal-rekor-surat-master').style.display='none'">Tutup</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/analisis.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,170 @@
+/* app/static/css/popup.css */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(54, 50, 55, 0.4); /* Masking solid warna Deep Purple transparan */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999999; 
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.modal-overlay.active, .modal-overlay.modal-show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto; 
+}
+
+.modal-content, .modal-box {
+    background: #ffffff !important; 
+    backdrop-filter: none !important; 
+    border: 1px solid #cbd5e1 !important; 
+    box-shadow: 0 20px 25px -5px rgba(54, 50, 55, 0.05), 0 10px 10px -5px rgba(54, 50, 55, 0.02) !important;
+    border-radius: 12px;
+    padding: 28px;
+    width: 90%;
+    max-width: 440px;
+    position: relative;
+    z-index: 9999999; 
+    pointer-events: auto; 
+    user-select: auto;
+    transform: translateY(-20px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: center;
+}
+
+.modal-overlay.active .modal-content, .modal-overlay.modal-show .modal-box {
+    transform: translateY(0);
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: #73605B;
+    transition: color 0.2s ease;
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-btn:hover {
+    color: #363237;
+}
+
+.modal-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    animation: pulseWarning 2s infinite;
+}
+
+@keyframes pulseWarning {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+.modal-box h2 {
+    color: #363237; /* Teks Deep Purple */
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: -0.4px;
+}
+
+.modal-box p {
+    color: #73605B; /* Teks Taupe */
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.modal-box .warning-text-box {
+    background: #fff1f2;
+    border-left: 4px solid #D09683; /* Garis tepi modal box warna Blush */
+    padding: 10px 14px;
+    border-radius: 6px;
+    text-align: left;
+    font-size: 0.8rem;
+    color: #363237;
+    margin-bottom: 20px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.modal-box .confirm-input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #363237;
+    outline: none;
+    transition: all 0.25s ease;
+    margin-bottom: 20px;
+}
+
+.modal-box .confirm-input:focus {
+    border-color: #2D4262;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(45, 66, 98, 0.06);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.btn-modal {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-modal-cancel {
+    background: #f1f5f9;
+    color: #73605B;
+}
+
+.btn-modal-cancel:hover {
+    background: #e2e8f0;
+    color: #363237;
+}
+
+.btn-modal-danger {
+    background: #2D4262; /* Tombol konfirmasi warna Indigo pekat */
+    color: white;
+    box-shadow: 0 4px 12px rgba(45, 66, 98, 0.1);
+}
+
+.btn-modal-danger:hover {
+    background: #363237; /* Hover berubah Deep Purple */
+}
+
+.btn-modal-danger:disabled {
+    background: #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+}

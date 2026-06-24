@@ -1,0 +1,252 @@
+/* app/static/css/dashboard_ringkasan.css */
+
+.single-page-viewport {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 48px);
+    max-height: calc(100vh - 48px);
+    overflow: hidden; 
+    gap: 12px;
+}
+
+/* 1. KOTAK IKLAN WORKSPACE */
+.ads-carousel-space {
+    width: 100%;
+    height: 33.33%; 
+    background: #ffffff;
+    border: 2px dashed #D09683; /* Border garis putus-putus warna Blush */
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0; 
+}
+
+.ads-carousel-slider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.ads-slide-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #363237; /* Judul iklan Deep Purple */
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+}
+
+/* 2. KARTU SALAM ISLAMI DAN MOTIVASI */
+.islamic-greeting-motivation-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border-left: 4px solid #73605B; /* Aksen tepi warna Taupe */
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 18px !important;
+    border-radius: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.01);
+}
+
+.greeting-left-side {
+    flex: 1;
+    padding-right: 20px;
+}
+
+.greeting-left-side h2 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #363237;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.3px;
+}
+
+.motivation-quote-text {
+    font-size: 0.74rem;
+    color: #73605B;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.motivation-quote-text i {
+    color: #D09683;
+}
+
+/* Lencana Halaqoh Kanan */
+.halaqoh-badge-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(45, 66, 98, 0.05); /* Soft Indigo */
+    border: 1px solid rgba(45, 66, 98, 0.1);
+    padding: 6px 14px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.badge-icon-mosque {
+    color: #2D4262;
+}
+
+.badge-meta-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.badge-meta-text .label-title {
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: #73605B;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.badge-meta-text .value-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #2D4262;
+}
+
+/* 3. GRID FOUR STATS COUNTERS (Diberikan kombinasi 4 warna palet baru) */
+.stats-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.stat-card-widget {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.01);
+}
+
+.widget-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+.widget-data-box h4 {
+    margin: 0;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #73605B;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.widget-counter-value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #363237;
+    margin-top: 1px;
+}
+
+/* Distribusi Palet Warna Baru Pada Widget */
+.widget-primary .widget-icon-box { background: rgba(54, 50, 55, 0.08); color: #363237; } /* Deep Purple */
+.widget-primary .widget-counter-value { color: #363237; }
+
+.widget-info .widget-icon-box { background: rgba(45, 66, 98, 0.08); color: #2D4262; } /* Indigo */
+.widget-info .widget-counter-value { color: #2D4262; }
+
+.widget-success .widget-icon-box { background: rgba(208, 150, 131, 0.12); color: #D09683; } /* Blush */
+.widget-success .widget-counter-value { color: #D09683; }
+
+.widget-danger .widget-icon-box { background: rgba(115, 96, 91, 0.1); color: #73605B; } /* Taupe */
+.widget-danger .widget-counter-value { color: #73605B; }
+
+/* 4. SPLIT ROW LOWER */
+.split-dashboard-row.dynamic-flex-grow-row {
+    display: flex;
+    gap: 12px;
+    flex: 1; 
+    min-height: 0;
+    width: 100%;
+}
+
+.split-dashboard-row .dashboard-panel-left { flex: 1.6; min-width: 0; height: 100%; }
+.split-dashboard-row .dashboard-panel-right { flex: 1; min-width: 0; height: 100%; }
+
+.explicit-inner-flex {
+    margin: 0; 
+    padding: 12px !important; 
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.panel-section-title {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #363237;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #f1f5f9;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.chart-container-wrapper {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    position: relative;
+    border: none;
+    padding: 0;
+}
+
+.leaderboard-header-inline {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    border-bottom: 1px solid #f1f5f9; 
+    padding-bottom: 6px;
+    flex-shrink: 0;
+}
+
+.leaderboard-header-inline h4 {
+    margin: 0; 
+    font-size: 0.75rem; 
+    font-weight: 800; 
+    color: #363237;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.leaderboard-table-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.layout-fixed-table {
+    table-layout: fixed;
+    width: 100%;
+}

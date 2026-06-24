@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Guru - Web App Rapor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="dashboard-layout-wrapper">
+
+        <aside class="sidebar-left minimal-sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-brand">
+                    <h1><i class="fa-solid fa-book-quran" style="color: #4f46e5; margin-right: 10px;"></i>Web Rapor</h1>
+                </div>
+                
+                <nav class="sleek-nav-container">
+                    <!-- Menu 1: Dashboard Utama -->
+                    <a href="{{ url_for('dashboard_ringkasan.dashboard') }}" class="nav-item-link {{ 'active' if active_page == 'dashboard_ringkasan' }}">
+                        <i class="fa-solid fa-chart-pie nav-icon"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <!-- Menu 2: Manajemen Kelompok -->
+                    <a href="{{ url_for('guru.manajemen') }}" class="nav-item-link {{ 'active' if active_page == 'manajemen' }}">
+                        <i class="fa-solid fa-users nav-icon"></i>
+                        <span>Manajemen</span>
+                    </a>
+
+                    <!-- Menu 3: Lembar Jurnal Mutaba'ah -->
+                    <a href="{{ url_for('guru.mutabaah') }}" class="nav-item-link {{ 'active' if active_page == 'mutabaah' }}">
+                        <i class="fa-solid fa-book-open-reader nav-icon"></i>
+                        <span>Mutaba'ah</span>
+                    </a>
+
+                    <!-- FIXED Menu 4: Analisis Grafik Perkembangan (Ikon & Logika Active Disinkronkan) -->
+                    <a href="{{ url_for('analisis.index') }}" class="nav-item-link {{ 'active' if active_page == 'analisis' }}">
+                        <i class="fa-solid fa-chart-line nav-icon"></i>
+                        <span>Analisis Perkembangan</span>
+                    </a>
+
+                    <!-- FIXED Menu 5: Cetak Portofolio Rapor (Ikon & Logika Active Disinkronkan) -->
+                    <a href="{{ url_for('rapor.index') }}" class="nav-item-link {{ 'active' if active_page == 'rapor' }}">
+                        <i class="fa-solid fa-file-invoice nav-icon"></i>
+                        <span>Rapor</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile-minimal" onclick="toggleMenu(event)">
+                    <div class="user-avatar-small" style="background: transparent;">
+                        <img src="{{ foto_profil_url }}" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name={{ session.username }}&background=0ea5e9&color=fff';" alt="Profil" class="profile-pic-round-small">
+                    </div>
+                    <div class="user-meta">
+                        <span class="user-name">{{ session.username if session.username else 'Guru' }}</span>
+                        <span class="user-role">Pengajar</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-up toggle-arrow"></i>
+                    
+                    <div class="profile-dropdown-up glass-panel" id="profileMenu">
+                        <a href="{{ url_for('guru.profil') }}"><i class="fa-regular fa-id-badge" style="margin-right: 10px;"></i> Profil Saya</a>
+                        <div class="dropdown-line"></div>
+                        <!-- FIXED: Mengubah rute logout ke auth.logout demi keamanan pembersihan session server -->
+                        <a href="{{ url_for('auth.logout') }}" class="logout-link"><i class="fa-solid fa-right-from-bracket" style="margin-right: 10px;"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="main-layout-right">
+            <main class="content-area">
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

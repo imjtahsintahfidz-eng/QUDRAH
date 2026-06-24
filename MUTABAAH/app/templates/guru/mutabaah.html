@@ -1,0 +1,177 @@
+{% extends "guru/dashboard_guru.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manajemen.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mutabaah.css') }}">
+
+<div class="manajemen-container">
+    <div class="manajemen-header">
+        <h2><i class="fas fa-book-open"></i> Modul Jurnal Mutaba'ah Halaqoh</h2>
+        <p style="color:#64748b;">Silakan pilih sub-menu aktivitas di bawah ini untuk memulai pengelolaan nilai.</p>
+    </div>
+    
+    <div class="glass-panel dropdown-container">
+        <div class="form-group" style="margin: 0;">
+            <select id="mutabaah-main-menu-select" class="manajemen-dropdown" onchange="tukarMenuUtamaMutabaah(this.value)">
+                <option value="none">-- Pilih Sub-Menu Mutaba'ah ▼ --</option>
+                <option value="panel-input-jurnal">1. Input Jurnal Halaqoh (Excel Spreadsheet Worksheets)</option>
+                <option value="panel-rekap-mutabaah">2. Riwayat Rekapitulasi Mutaba'ah (Semua Histori & Filter)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="mutabaah-panels-container">
+        
+        <div id="panel-input-jurnal" class="main-panel-mutabaah" style="display: none;">
+            
+            <div class="glass-panel" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap; background: rgba(255,255,255,0.6);">
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <label style="font-weight: 700; font-size: 0.78rem; color: #1e293b;"><i class="far fa-calendar-alt"></i> Hari & Tanggal Jurnal:</label>
+                    <input type="date" id="jurnal-tanggal-master">
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <label style="font-weight: 700; font-size: 0.78rem; color: #4f46e5;"><i class="fas fa-graduation-cap"></i> Pilih Kelas:</label>
+                    <select id="filter-jurnal-kelas" onchange="filterJurnalPerTingkatKelas()"></select>
+                </div>
+            </div>
+            
+            <div class="glass-panel" style="overflow-x: auto; padding: 5px !important;">
+                <table class="rekap-table" style="min-width: 900px;">
+                    <thead>
+                        <tr>
+                            <th style="width: 22%;">Nama Siswa</th>
+                            <th style="width: 18%;">Tipe Jurnal</th>
+                            <th style="width: 25%;">Materi yang Dipelajari</th>
+                            <th style="width: 15%;">Frekuensi Kesalahan</th>
+                            <th style="width: 20%;">Saran / Catatan Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-excel-jurnal">
+                        {% for siswa in daftar_siswa %}
+                        <tr data-siswa-id="{{ siswa.id }}" data-kelas="{{ siswa.kelas }}" data-has-history="false" class="baris-jurnal-siswa" style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="font-weight: 600; color:#1e293b;">
+                                <span class="nama-label-siswa">{{ siswa.nama }}</span> <br><small style="color: #64748b; font-weight: 500; font-size: 0.7rem;">{{ siswa.kelas }}</small>
+                            </td>
+                            <td>
+                                <select class="jurnal-tipe" onchange="resetPilihanSiswaLokal('{{ siswa.id }}')" style="width: 100%; font-weight: 600; color: #4338ca;">
+                                    <option value="">-- Pilih Tipe --</option>
+                                    <option value="Mutaba'ah Tahsin">Mutaba'ah Tahsin</option>
+                                    <option value="Mutaba'ah Tahfidz">Mutaba'ah Tahfidz</option>
+                                    <option value="Tasmi' Surat">Tasmi' Surat Tertentu</option>
+                                    <option value="Penilaian Harian">Penilaian Harian</option>
+                                    <option value="PTS Semester 1">PTS Semester 1</option>
+                                    <option value="PTS Semester 2">PTS Semester 2</option>
+                                    <option value="PAS Semester 1">PAS Semester 1</option>
+                                    <option value="PAT Semester 2">PAT Semester 2</option>
+                                </select>
+                            </td>
+                            <td style="text-align: center;">
+                                <button id="btn-popup-mat-{{ siswa.id }}" type="button" class="btn-glass-small" style="background:#0284c7; color:white; width:95%;" onclick="bukaModalMateri('{{ siswa.id }}')">
+                                    <i class="fas fa-edit"></i> <span id="label-materi-btn-{{ siswa.id }}">Pilih Materi (0)</span>
+                                </button>
+                            </td>
+                            <td style="text-align: center;">
+                                <button type="button" class="btn-glass-small" style="background:#eab308; color:#1e293b; width:95%; font-weight:700;" onclick="bukaModalKesalahan('{{ siswa.id }}')">
+                                    <i class="fas fa-calculator"></i> <span id="label-salah-btn-{{ siswa.id }}">Set Nilai</span>
+                                </button>
+                            </td>
+                            <td>
+                                <input type="text" class="jurnal-saran" placeholder="Ketik catatan..." style="width: 100%;">
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 15px; color:#94a3b8; font-style: italic;">Anda belum memiliki siswa binaan aktif.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                {% if daftar_siswa %}
+                <div style="margin-top: 8px; text-align: right; padding: 4px;">
+                    <button type="button" class="btn-glass" style="background: #22c55e; color: white; font-weight: 700;" onclick="eksekusiSimpanJurnal()">
+                        <i class="fas fa-save"></i> SIMPAN JURNAL SEKARANG
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="panel-rekap-mutabaah" class="main-panel-mutabaah" style="display: none;">
+            <div class="glass-panel" style="padding: 5px !important;">
+                <div style="display: flex; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; background: rgba(0,0,0,0.02); padding: 6px; border-radius: 6px;">
+                    <div style="flex: 1.5; min-width: 200px; position: relative;">
+                        <i class="fas fa-search" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #718096; font-size: 0.75rem;"></i>
+                        <input type="text" id="search-riwayat" class="glass-input-search" placeholder="Cari cepat nama siswa atau materi..." onkeyup="filterRiwayatBawah()" style="padding-left: 28px; width:100%; margin: 0; height: 28px !important;">
+                    </div>
+                    
+                    <div style="flex: 2; min-width: 320px; display: flex; gap: 8px; align-items: center; justify-content: flex-end;">
+                        <select id="filter-tipe-riwayat" onchange="loadSeluruhRiwayatRekap()" style="height: 28px; padding: 2px 8px; border-radius: 6px; border: 1px solid #3b82f6; background: #ffffff; font-size: 0.75rem; font-weight: 700; color: #1e3a8a; cursor: pointer; outline: none;">
+                            <option value="aktual">📊 Riwayat Aktual (Kelompok Aktif)</option>
+                            <option value="arsip">🗂️ Arsip Riwayat (Siswa Pindah/Lulus)</option>
+                        </select>
+                        
+                        <label style="font-size:0.75rem; font-weight:700; color:#475569; white-space:nowrap;"><i class="fas fa-calendar-day"></i> Riwayat Tanggal:</label>
+                        <input type="date" id="filter-riwayat-tanggal" onchange="filterRiwayatBawah()" style="height: 28px; margin:0;">
+                        <button type="button" class="btn-glass-small" style="background: #64748b; color: white; height: 26px !important; margin:0;" onclick="resetFilterTanggalRiwayat()"><i class="fas fa-undo"></i> Reset</button>
+                    </div>
+                </div>
+
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 12%;">Tanggal</th>
+                            <th style="width: 18%;">Nama Siswa / Kelas</th>
+                            <th style="width: 15%;">Tipe Penilaian</th>
+                            <th style="width: 35%;">Materi & Saran Jurnal</th>
+                            <th style="width: 14%;">Kondisi Kesalahan & Predikat</th>
+                            <th style="width: 6%; text-align: center;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-rekap-all"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="modal-materi-master" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+    <div class="glass-panel" style="background:white; width:100%; max-width:480px; max-height:80vh; display:flex; flex-direction:column; padding:15px; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+        <h3 style="color:#4f46e5; margin: 0 0 2px 0; font-size:1.1rem;"><i class="fas fa-book"></i> Pilih Cakupan Jurnal</h3>
+        <p style="font-size:0.75rem; color:#64748b; margin-bottom:8px;">Siswa: <span id="modal-materi-nama-siswa" style="font-weight:700; color:#1e293b;">-</span></p>
+        <div id="modal-materi-checkbox-container" style="flex:1; overflow-y:auto; border:1px solid #e2e8f0; padding:8px; border-radius:6px; margin-bottom:12px; text-align:left;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-glass-small" style="background:#64748b; color:white;" onclick="tutupModalJurnal('modal-materi-master')">Batal</button>
+            <button type="button" class="btn-glass-small" style="background:#4f46e5; color:white; font-weight:700;" onclick="simpanPilihanMateriModal()">Selesai Pilih</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-kesalahan-master" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center; padding:20px;">
+    <div class="glass-panel" style="background:white; width:100%; max-width:480px; max-height:80vh; display:flex; flex-direction:column; padding:15px; border-radius:8px; box-shadow:0 10px 25px rgba(0,0,0,0.2);">
+        <h3 style="color:#eab308; margin: 0 0 2px 0; font-size:1.1rem;"><i class="fas fa-calculator"></i> Set Kuantitas Kesalahan</h3>
+        <p style="font-size:0.75rem; color:#64748b; margin-bottom:8px;">Siswa: <span id="modal-salah-nama-siswa" style="font-weight:700; color:#1e293b;">-</span></p>
+        <div id="modal-kesalahan-form-container" style="flex:1; overflow-y:auto; margin-bottom:12px;"></div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-glass-small" style="background:#64748b; color:white;" onclick="tutupModalJurnal('modal-kesalahan-master')">Batal</button>
+            <button type="button" class="btn-glass-small" style="background:#eab308; color:#1e293b; font-weight:700;" onclick="simpanAngkaKesalahanModal()">Kunci Nilai</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dataSiswaBinaanGuru = [
+        {% for s in daftar_siswa %}
+            { 
+                id: "{{ s.id }}", 
+                nama: "{{ s.nama }}", 
+                kelas: "{{ s.kelas }}",
+                riwayatMateri: []
+            },
+        {% endfor %}
+    ];
+</script>
+
+<script src="{{ url_for('static', filename='js/mutabaah.js') }}"></script>
+{% endblock %}

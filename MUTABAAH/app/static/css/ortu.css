@@ -1,0 +1,175 @@
+/* app/static/css/ortu.css */
+
+body.ortu-portal-body {
+    background-color: #f8fafc; /* Canvas putih murni */
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    max-height: 100vh;
+    overflow: hidden; 
+    color: #363237;
+}
+
+.ortu-main-wrapper {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* TOP HEADER NAVBAR */
+.ortu-navbar-top {
+    width: 100%;
+    height: 48px; 
+    padding: 0 4%;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.portal-logo-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: #2D4262; /* Logo Indigo */
+    letter-spacing: -0.3px;
+}
+.portal-logo-brand i { color: #D09683; } /* Icon warna Blush */
+
+.action-header-gap { display: flex; gap: 8px; }
+
+.btn-action-print, .btn-action-logout {
+    border: none; padding: 5px 12px; font-size: 0.7rem; font-weight: 700;
+    border-radius: 4px; cursor: pointer; display: flex; align-items: center; gap: 4px; text-decoration: none;
+    transition: all 0.2s;
+}
+.btn-action-print { background: rgba(45, 66, 98, 0.06); color: #2D4262; border: 1px solid rgba(45, 66, 98, 0.1); }
+.btn-action-print:hover { background: #2D4262; color: #fff; }
+.btn-action-logout { background: #f1f5f9; color: #73605B; border: 1px solid #e2e8f0; }
+.btn-action-logout:hover { background: #363237; color: #fff; }
+
+/* VIEWPORT LOCKED */
+.ortu-single-viewport {
+    width: 94%;
+    max-width: 1200px; 
+    margin: 10px auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 65px);
+    max-height: calc(100vh - 65px);
+    gap: 10px;
+    overflow: hidden;
+}
+
+.ortu-welcome-banner { flex-shrink: 0; }
+.ortu-welcome-banner h1 { font-size: 1.15rem; font-weight: 800; color: #363237; letter-spacing: -0.3px; }
+.ortu-welcome-banner p { font-size: 0.72rem; color: #73605B; margin-top: 1px; font-weight: 600; }
+
+/* CARDS IDENTITAS */
+.ortu-double-grid-cards {
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.glass-card-premium {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px; padding: 10px 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.01);
+}
+
+.compact-info-card { padding: 8px 12px !important; }
+.card-title-inline { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.card-title-inline i { font-size: 0.85rem; }
+.card-title-inline h3 { font-size: 0.75rem; font-weight: 800; color: #363237; text-transform: uppercase; letter-spacing: 0.3px; }
+
+.card-accent-blue { border-left: 3px solid #2D4262; } /* Tepi Indigo */
+.card-accent-blue i { color: #2D4262; }
+.card-accent-green { border-left: 3px solid #D09683; } /* Tepi Blush */
+.card-accent-green i { color: #D09683; }
+
+.info-row-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; border-bottom: 1px dashed #f1f5f9;
+}
+.info-row-item:last-of-type { border-bottom: none; }
+.info-row-item .label { font-size: 0.7rem; font-weight: 600; color: #73605B; }
+.info-row-item .value { font-size: 0.72rem; font-weight: 700; color: #363237; }
+.info-row-item .valueHighlight { color: #2D4262; }
+.info-row-item .value-badge { background: rgba(208, 150, 131, 0.12); padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 800; color: #D09683;}
+
+.disclaimer-text-note { font-size: 0.62rem; color: #73605B; font-style: italic; margin-top: 4px; line-height: 1.2; }
+
+/* TABEL DATA REKAP */
+.dynamic-table-fill {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    min-height: 0; 
+    padding: 12px !important;
+}
+
+/* FILTER PANEL BAR */
+.ortu-filter-panel-bar {
+    display: flex; 
+    gap: 8px; 
+    background: #f8fafc; 
+    padding: 6px 10px; 
+    border-radius: 6px; 
+    margin-bottom: 8px; 
+    border: 1px solid #e2e8f0;
+    flex-shrink: 0;
+}
+
+.filter-input-group { flex: 1; }
+.filter-input-group label { font-size: 0.62rem; font-weight: 800; color: #363237; display: block; margin-bottom: 2px; }
+.filter-input-group select, .filter-input-group input {
+    width: 100%; padding: 3px 6px; font-size: 0.7rem; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600; outline: none; background: #fff; color: #363237;
+}
+
+.internal-table-scroll {
+    flex: 1;
+    overflow-y: auto; 
+    min-height: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.ortu-custom-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: left; }
+.ortu-custom-table th { background: #f8fafc; color: #2D4262; font-weight: 800; padding: 8px; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
+.ortu-custom-table td { padding: 8px; border-bottom: 1px solid #f1f5f9; color: #363237; vertical-align: middle; }
+
+.td-date { font-weight: 600; color: #73605B; white-space: nowrap; }
+.td-date i { color: #73605B; margin-right: 2px;}
+.td-achievement { font-weight: 700; color: #363237; }
+.td-note { color: #363237; font-size: 0.72rem; line-height: 1.3; font-weight: 500; }
+
+.badge-predikat-pill {
+    background: rgba(45, 66, 98, 0.06); color: #2D4262; border: 1px solid rgba(45, 66, 98, 0.15);
+    padding: 1px 6px; border-radius: 4px; font-weight: 800; font-size: 0.65rem; display: inline-block;
+}
+
+.table-empty-state-row { text-align: center; padding: 30px !important; color: #73605B; }
+.table-empty-state-row i { font-size: 1.4rem; opacity: 0.5; margin-bottom: 4px; display: block;}
+
+@media (max-width: 768px) {
+    body.ortu-portal-body { overflow-y: auto; max-height: unset; }
+    .ortu-single-viewport { height: auto; max-height: unset; overflow: visible; }
+    .ortu-double-grid-cards { grid-template-columns: 1fr; }
+    .internal-table-scroll { overflow-y: visible; height: auto; }
+}
+
+@media print {
+    .ortu-navbar-top, .ortu-filter-panel-bar, .disclaimer-text-note { display: none !important; }
+    body.ortu-portal-body { background: #fff !important; overflow: visible !important; max-height: unset !important; }
+    .ortu-single-viewport { height: auto !important; max-height: unset !important; overflow: visible !important; }
+    .glass-card-premium { background: #fff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    .internal-table-scroll { overflow-y: visible !important; height: auto !important; }
+}

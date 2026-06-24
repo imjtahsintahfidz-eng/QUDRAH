@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Web App Rapor Tahsin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-header">
+            <h2>🎓 Web App Rapor</h2>
+            <p>Silakan masuk ke akun Anda</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST" class="login-form" id="loginForm">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Masukkan username" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+            </div>
+
+            <div class="input-group">
+                <label for="role">Masuk Sebagai:</label>
+                <select id="role" name="role">
+                    <option value="guru">Guru (Admin Kelas)</option>
+                    <option value="ortu">Orang Tua</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Masuk</button>
+        </form>
+
+        <div class="form-footer">
+            <a href="{{ url_for('auth.register') }}">Belum punya akun Guru? Daftar di sini</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

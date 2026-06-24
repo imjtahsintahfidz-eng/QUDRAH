@@ -1,0 +1,53 @@
+📁 Web_Rapor_Project/          (Folder Utama Proyek)
+│
+├── 📄 run.py                  # Skrip utama untuk menjalankan server Flask
+├── 📄 rapor.db                # File database SQLite (terbuat secara otomatis)
+│
+├── 📁 database_tools/         # (Opsional) Mengelompokkan skrip utilitas database
+│   ├── 📄 setup_db.py
+│   ├── 📄 seed_db.py
+│   ├── 📄 force_reset.py
+│   ├── 📄 kuras_siswa.py
+│   ├── 📄 upgrade_db.py
+│   └── 📄 tambah_kolom.py
+│
+└── 📁 app/                    # Direktori Inti Aplikasi Flask
+    │
+    ├── 📄 __init__.py         # Inisialisasi Flask, Secret Key, & Registrasi Blueprint
+    │
+    ├── 📁 routes/             # Controller (Backend Python)
+    │   ├── 📄 auth.py         # Modul login, register, logout, hapus akun
+    │   ├── 📄 guru.py         # Modul halaman dashboard, profil, dan mutabaah
+    │   ├── 📄 manajemen.py    # Modul API (Upload CSV, Edit Siswa, Kelompok)
+    │   └── 📄 ortu.py         # Modul halaman khusus Orang Tua
+    │
+    ├── 📁 static/             # Aset Statis (Frontend murni)
+    │   ├── 📁 css/
+    │   │   ├── 📄 auth.css
+    │   │   ├── 📄 dashboard.css
+    │   │   ├── 📄 manajemen.css
+    │   │   ├── 📄 popup.css
+    │   │   └── 📄 profil.css
+    │   │
+    │   ├── 📁 js/
+    │   │   ├── 📄 login.js
+    │   │   ├── 📄 register.js
+    │   │   ├── 📄 dashboard.js
+    │   │   ├── 📄 manajemen.js
+    │   │   └── 📄 profil.js
+    │   │
+    │   └── 📁 uploads/        # Folder penampung unggahan foto profil guru
+    │
+    └── 📁 templates/          # Tampilan Antarmuka (HTML / Jinja2)
+        ├── 📄 login.html
+        ├── 📄 register.html
+        │
+        ├── 📁 guru/           # Sub-folder khusus untuk modul Guru
+        │   ├── 📄 dashboard_guru.html      (Base Layout Utama)
+        │   ├── 📄 dashboard_ringkasan.html
+        │   ├── 📄 manajemen.html
+        │   ├── 📄 mutabaah.html
+        │   └── 📄 profil.html
+        │
+        └── 📁 ortu/           # Sub-folder khusus untuk modul Orang Tua
+            └── 📄 dashboard_ortu.html      (File ini direferensikan di ortu.py)

@@ -1,0 +1,341 @@
+/* app/static/css/manajemen.css */
+.manajemen-container {
+    padding: 12px 16px;
+    color: #363237;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.manajemen-header {
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.manajemen-header h2 {
+    font-size: 1.35rem;
+    color: #2D4262;
+    margin: 0 0 4px 0;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.manajemen-header p {
+    font-size: 0.8rem;
+    color: #73605B;
+    margin: 0;
+    font-weight: 600;
+}
+
+.dropdown-container {
+    margin-bottom: 12px;
+}
+
+.dropdown-container .form-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 0 !important;
+}
+
+.dropdown-container label {
+    font-weight: 800;
+    font-size: 0.8rem;
+    color: #363237;
+    white-space: nowrap;
+}
+
+.manajemen-dropdown {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    font-size: 0.85rem;
+    color: #363237;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.manajemen-dropdown:focus {
+    border-color: #2D4262;
+    box-shadow: 0 0 0 3px rgba(45, 66, 98, 0.08);
+}
+
+.glass-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.01);
+    animation: panelFadeIn 0.3s ease-in-out;
+}
+
+@keyframes panelFadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.glass-panel h3 {
+    font-size: 0.9rem;
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-weight: 800;
+    color: #2D4262;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.compact-upload {
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    border: 1px dashed #D09683;
+    margin-bottom: 12px;
+}
+
+#form-tambah-siswa {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+}
+
+.search-container {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #73605B;
+    font-size: 0.8rem;
+}
+
+.glass-input-search {
+    flex: none; 
+    margin-bottom: 10px;
+    width: 100%;
+    padding: 6px 12px 6px 34px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #363237;
+    font-size: 0.82rem;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.glass-input-search:focus {
+    border-color: #2D4262;
+    box-shadow: 0 0 0 3px rgba(45, 66, 98, 0.06);
+}
+
+.split-layout {
+    display: flex;
+    gap: 12px;
+    height: 380px; 
+}
+
+.pane-left, .pane-middle, .pane-right {
+    background: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    overflow-y: auto; 
+}
+
+.pane-left {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    overflow-y: hidden !important; 
+}
+.pane-middle { flex: 3.5; }
+.pane-right { flex: 3.5; display: flex; flex-direction: column; }
+
+.student-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex: 1;            
+    overflow-y: auto;   
+}
+
+.student-list li {
+    padding: 8px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    border-radius: 6px;
+    margin-bottom: 3px;
+    transition: all 0.2s ease;
+    background: #ffffff;
+}
+
+.student-list li:hover {
+    background: #f8fafc;
+    transform: translateX(2px);
+}
+
+.student-list li.active {
+    background: rgba(45, 66, 98, 0.05);
+    border-left: 3px solid #2D4262;
+    padding-left: 9px;
+}
+
+.siswa-name {
+    color: #363237;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.siswa-meta {
+    color: #73605B;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.glass-form { width: 100%; }
+.glass-form .form-group { margin-bottom: 8px; }
+.glass-form label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #363237;
+    margin-bottom: 4px;
+}
+
+.glass-form input, 
+.glass-form select, 
+.glass-form textarea {
+    width: 100%;
+    padding: 6px 10px !important;
+    font-size: 0.8rem !important;
+    color: #363237 !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    outline: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.glass-form input:focus, 
+.glass-form select:focus {
+    border-color: #2D4262 !important;
+    box-shadow: 0 0 0 3px rgba(45, 66, 98, 0.06) !important;
+}
+
+.empty-state {
+    text-align: center;
+    color: #73605B;
+    padding: 20px;
+    margin-top: 30%;
+    transform: translateY(-50%);
+}
+
+.empty-state p {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 600;
+    margin: 5px 0 0 0;
+}
+
+.binaan-scroll-box {
+    flex: 1;
+    overflow-y: auto;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.collected-list { list-style: none; padding: 0; margin: 0; }
+.collected-list li {
+    background: #ffffff;
+    padding: 6px 10px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    border: 1px solid #e2e8f0;
+    border-left: 3px solid #D09683; /* Tepi list warna Blush */
+    animation: itemPop 0.2s ease-out;
+}
+
+@keyframes itemPop {
+    from { transform: scale(0.97); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.collected-list li span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 5px;
+    color: #363237;
+    font-weight: 600;
+}
+
+.btn-remove-siswa {
+    background: none !important;
+    border: none !important;
+    color: #73605B !important;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0 2px !important;
+    line-height: 1;
+}
+.btn-remove-siswa:hover { color: #363237 !important; }
+
+.btn-glass-small {
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: none;
+    background: #2D4262; /* Tombol Indigo */
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-glass-small:hover { background: #363237; }
+
+.btn-glass {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #2D4262;
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 6px;
+}
+.btn-glass:hover { background: #363237; }
+
+.btn-glass:disabled {
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    cursor: not-allowed;
+}
+
+.status-message { font-size: 0.75rem; font-weight: 700; padding: 4px 0; }

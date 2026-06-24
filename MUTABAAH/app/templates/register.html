@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun Guru - Web App Rapor Tahsin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+
+    <div class="register-container">
+        <div class="login-header">
+            <h2>🏫 Daftar Akun</h2>
+            <p>Registrasi Khusus Guru / Admin Kelas</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/register" method="POST" class="login-form" id="registerForm">
+            <div class="input-group">
+                <label for="username">Username Baru</label>
+                <input type="text" id="username" name="username" placeholder="Buat username (tanpa spasi)" required>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Alamat Email Resmi</label>
+                <input type="email" id="email" name="email" placeholder="contoh: guru@sekolah.sch.id" required>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Buat password (min. 5 karakter)" required>
+            </div>
+
+            <div class="input-group">
+                <label for="kode_rahasia">Kode Pendaftaran Sekolah</label>
+                <input type="text" id="kode_rahasia" name="kode_rahasia" placeholder="Masukkan kode dari Admin" required>
+            </div>
+
+            <button type="submit" class="btn-primary">Daftar Sekarang</button>
+        </form>
+        
+        <div class="form-footer">
+            <a href="{{ url_for('auth.login') }}">Sudah punya akun? Kembali ke Login</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+{% extends "guru/dashboard_guru.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manajemen.css') }}">
+
+<div class="manajemen-container">
+    <div class="manajemen-header"><h2><i class="fas fa-cogs"></i> Manajemen Kelas</h2></div>
+    
+    <div class="glass-panel dropdown-container">
+        <div class="form-group">
+            <select id="manajemen-menu-select" class="manajemen-dropdown" onchange="showPanel(this.value)">
+                <option value="none">-- Pilih Menu Manajemen --</option>
+                <option value="panel-input-siswa">Manajemen Siswa (Data Dasar)</option>
+                <option value="panel-buat-kelompok">Kelola Kelompok (Binaan Saya)</option>
+                <option value="panel-izin-guru">Izin Guru</option>
+                </select>
+        </div>
+    </div>
+
+    <div id="panels-container">
+        <div id="panel-input-siswa" class="action-panel" style="display: none;">
+            <div class="compact-upload" style="display: flex; gap: 10px; align-items: center; margin-bottom:15px;">
+                <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                <button type="button" class="btn-glass-small" onclick="document.getElementById('csv-file-input').click()"><i class="fas fa-file-csv"></i> Upload CSV Baru</button>
+                <button type="button" class="btn-glass-small" style="background: #10b981;" onclick="document.getElementById('form-tambah-siswa').style.display='block'"><i class="fas fa-plus"></i> Tambah Murid Manual</button>
+            </div>
+            
+            <form id="form-tambah-siswa" class="glass-form" style="display: none; padding: 15px; margin-bottom:15px; border: 1px dashed #10b981; border-radius:8px;">
+                <div style="display: flex; gap: 10px; align-items: flex-end;">
+                    <div class="form-group" style="flex: 2;"><label>Nama Lengkap</label><input type="text" name="nama" placeholder="Nama Lengkap Siswa" required></div>
+                    <div class="form-group" style="flex: 1;"><label>Kelas</label><input type="text" name="kelas" placeholder="Contoh: 1A" required></div>
+                    <div class="form-group" style="flex: 1.5;"><label>NIS / NISN</label><input type="text" name="nis_nisn" placeholder="Nomor NISN (Opsional)"></div>
+                    <button type="submit" class="btn-glass-small" style="background: #10b981; height:34px;">Simpan</button>
+                </div>
+            </form>
+
+            <div class="split-layout">
+                <div class="pane-left">
+                    <input type="text" id="search-siswa" class="glass-input-search" placeholder="Cari data dasar siswa..." onkeyup="filterSiswa()" style="margin-bottom:10px;">
+                    <ul id="student-list" class="student-list"></ul>
+                </div>
+                <div class="pane-middle">
+                    <div id="empty-state-edit" class="empty-state" style="text-align: center; color: #718096; padding-top: 40px;">
+                        <i class="fas fa-hand-pointer fa-2x" style="opacity: 0.3; margin-bottom: 10px;"></i>
+                        <p>Pilih salah satu siswa di daftar kiri untuk mulai mengubah atau menghapus data aktif.</p>
+                    </div>
+                    <form id="form-edit-siswa" class="glass-form" style="display: none;">
+                        <input type="hidden" id="edit-id-siswa" name="id_siswa">
+                        <div class="form-group"><label>Nama Lengkap Siswa</label><input type="text" id="edit-nama" name="nama" required></div>
+                        <div class="form-group"><label>Kelas Aktif</label><input type="text" id="edit-kelas" name="kelas" required></div>
+                        <div class="form-group"><label>Nomor NIS / NISN</label><input type="text" id="edit-nis" name="nis_nisn"></div>
+                        <button type="button" class="btn-glass" style="background: #eab308; margin-top:5px; width: 100%; font-weight: 600;" onclick="tambahKeCalonBinaan()"><i class="fas fa-plus-circle"></i> Pilih (Jadikan Calon Binaan)</button>
+                        <div style="display: flex; gap: 8px; width: 100%; margin-top: 8px;">
+                            <button type="submit" class="btn-glass" style="background: #3b82f6; flex: 1; margin: 0; font-weight: 600;"><i class="fas fa-save"></i> Update Data</button>
+                            <button type="button" class="btn-glass" style="background: #ef4444; flex: 1; margin: 0; font-weight: 600;" onclick="konfirmasiHapus()"><i class="fas fa-trash"></i> Hapus Permanen</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="pane-right">
+                    <h4 style="color:#eab308; margin-bottom:10px;"><i class="fas fa-clipboard-list"></i> Calon Siswa Binaan</h4>
+                    <ul id="calon-binaan-list" class="collected-list" style="flex:1; overflow-y:auto; margin-bottom:10px;"></ul>
+                    <button id="btn-konfirmasi-binaan" class="btn-glass" style="background: #10b981; font-weight: 700;" onclick="prosesKonfirmasiBinaan()" disabled>Konfirmasi Binaan Baru</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-buat-kelompok" class="glass-panel action-panel" style="display: none; padding: 12px !important;">
+            <h3><i class="fas fa-users-cog"></i> Daftar Siswa Kelompok Binaan Saya</h3>
+            
+            <div style="display: flex; gap: 10px; margin-top: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                <div style="flex: 2; min-width: 200px; position: relative;">
+                    <i class="fas fa-search" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #718096; font-size: 0.85rem;"></i>
+                    <input type="text" id="search-binaan" class="glass-input-search" placeholder="Cari nama siswa binaan..." onkeyup="filterBinaan()" style="padding-left: 34px; width:100%;">
+                </div>
+                <div style="flex: 1; min-width: 130px;">
+                    <select id="filter-binaan-kelas" onchange="filterBinaan()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15); background: #ffffff; font-size:0.9rem; color:#2d3748; cursor:pointer; font-weight:500;"></select>
+                </div>
+                <div style="flex: 1; min-width: 150px;">
+                    <select id="sort-binaan" onchange="filterBinaan()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.15); background: #ffffff; font-size:0.9rem; color:#2d3748; cursor:pointer; font-weight:500;">
+                        <option value="nama-asc">Urut Abjad: A - Z</option>
+                        <option value="nama-desc">Urut Abjad: Z - A</option>
+                        <option value="tanggal-desc">Waktu Masuk: Terbaru</option>
+                        <option value="tanggal-asc">Waktu Masuk: Terlama</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 250px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+                <table class="rekap-table" style="font-size: 0.78rem;">
+                    <thead>
+                        <tr style="position: sticky; top:0; background:#f8fafc; z-index:1;">
+                            <th style="padding: 4px 8px !important;">Nama Siswa</th>
+                            <th style="padding: 4px 8px !important;">ID Token Ortu</th>
+                            <th style="padding: 4px 8px !important;">Password Token</th>
+                            <th style="padding: 4px 8px !important;">Tanggal Masuk</th>
+                            <th style="padding: 4px 8px !important; text-align: center;">Aksi Pengelolaan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-binaan-lengkap"></tbody>
+                </table>
+            </div>
+
+            <h3 style="margin-top: 20px; font-size: 1rem; color: #0ea5e9;"><i class="fas fa-chalkboard-teacher"></i> Siswa Titipan Sementara (Inval)</h3>
+            <p style="font-size:0.75rem; color:#64748b; margin-bottom:8px;">Berikut adalah siswa dari guru lain yang sementara dititipkan pada pengawasan Anda.</p>
+            
+            <div class="table-responsive" style="max-height: 200px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
+                <table class="rekap-table" style="font-size: 0.78rem;">
+                    <thead>
+                        <tr style="position: sticky; top:0; background:#f8fafc; z-index:1;">
+                            <th style="padding: 4px 8px !important;">Nama Siswa</th>
+                            <th style="padding: 4px 8px !important;">Kelas Asli</th>
+                            <th style="padding: 4px 8px !important;">Ustadz/ah Pemilik</th>
+                            <th style="padding: 4px 8px !important; text-align: center;">Aksi Pengembalian</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-inval-siswa">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-izin-guru" class="action-panel" style="display: none; gap: 20px;">
+            <div class="glass-panel" style="flex: 1;">
+                <h3><i class="fas fa-calendar-times"></i> Ajukan Izin</h3>
+                <form id="form-izin" class="glass-form">
+                    <label>Tanggal Izin</label><input type="date" name="tanggal" required style="margin-bottom:10px;">
+                    <label>Alasan</label><textarea name="alasan" rows="2" required style="margin-bottom:10px Pap;"></textarea>
+                    <label>Pilih Guru Pengganti (Inval)</label><select name="guru_pengganti" id="select-guru-izin" required style="margin-bottom:15px; width:100%; padding:8px; border-radius:5px;"></select>
+                    <button type="submit" class="btn-glass" style="background: #3b82f6;">Kirim Izin</button>
+                </form>
+            </div>
+            <div class="glass-panel" style="flex: 1.5; overflow-y:auto; max-height:400px;">
+                <h3><i class="fas fa-history"></i> Riwayat Izin</h3>
+                <input type="text" id="search-izin" class="glass-input-search" placeholder="Cari alasan atau kode izin..." onkeyup="filterIzin()" style="margin-bottom:15px;">
+                <div id="riwayat-izin-container"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/manajemen.js') }}"></script>
+{% endblock %}

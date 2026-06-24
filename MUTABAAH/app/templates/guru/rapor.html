@@ -1,0 +1,147 @@
+{% extends "guru/dashboard_guru.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manajemen.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mutabaah.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/rapor.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
+
+<div class="manajemen-container no-print-area">
+    <div class="manajemen-header">
+        <h2><i class="fas fa-file-invoice"></i> Ruang Administrasi Rapor Hasil Belajar</h2>
+        <p style="color:#73605B;">Kelola penerbitan, penyimpanan arsip, dan pencetakan dokumen evaluasi murid secara terpusat.</p>
+    </div>
+
+    <div class="split-layout" style="height: 460px; margin-bottom: 20px;">
+        
+        <div class="pane-left" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="search-container" style="margin-bottom:0;">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="search-rapor-siswa" class="glass-input-search" onkeyup="filterSiswaRapor()" placeholder="Cari nama santri binaan..." style="margin-bottom:0;">
+            </div>
+            
+            <div style="display: flex; gap: 6px; align-items: center; width: 100%;">
+                <select id="filter-rumpun-kelas" onchange="filterSiswaRapor()" class="manajemen-dropdown" style="margin:0; height: 30px !important; padding: 2px 8px; font-size: 0.74rem; flex: 1; border-color: #cbd5e1;">
+                    <option value="">🔍 Semua Tingkat</option>
+                    <option value="1">Kelas 1 (Kamil)</option>
+                    <option value="2">Kelas 2 (Kamil)</option>
+                    <option value="3">Kelas 3 (Kamil)</option>
+                    <option value="4">Kelas 4 (Kamil)</option>
+                    <option value="5">Kelas 5 (Kamil)</option>
+                    <option value="6">Kelas 6 (Kamil)</option>
+                </select>
+                <button type="button" class="btn-glass-small" style="background: #D09683; margin: 0; height: 30px; font-size: 0.72rem; white-space: nowrap; color: white !important; border-radius: 6px;" onclick="bukaPopupCetakBersamaan()">
+                    <i class="fas fa-layer-group"></i> Cetak Bersama
+                </button>
+            </div>
+
+            <ul class="student-list" id="ul-siswa-rapor" style="flex: 1;">
+                {% for s in daftar_siswa %}
+                <li id="li-siswa-{{ s.id }}" onclick="pilihSiswaRapor('{{ s.id }}', '{{ s.nama }}', '{{ s.kelas }}', '{{ s.nis_nisn if s.nis_nisn else '-' }}')" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px;">
+                    <div style="flex: 1; min-width: 0; padding-right: 6px;">
+                        <div class="siswa-name">{{ s.nama }}</div>
+                        <div class="siswa-meta">Kelas <span class="lbl-kelas-spesifik">{{ s.kelas }}</span> &nbsp;•&nbsp; NISN: {{ s.nis_nisn if s.nis_nisn else '-' }}</div>
+                    </div>
+                    <input type="checkbox" class="chk-batch-print-siswa" value="{{ s.id }}" data-nama="{{ s.nama }}" onclick="event.stopPropagation();" style="width: 16px; height: 16px; cursor: pointer; accent-color: #2D4262;">
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="pane-middle">
+            <div class="glass-panel" style="background:#ffffff; border:none; padding:5px 0; height:100%; display:flex; flex-direction:column;">
+                <h3><i class="fas fa-edit" style="color:#2D4262;"></i> Instrumen Rapor</h3>
+                <div id="info-siswa-rapor-box" style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px; border-radius:6px; margin-bottom:12px; font-size:0.8rem; color:#73605B;">
+                    Silakan tentukan nama santri pada kotak sebelah kiri terlebih dahulu.
+                </div>
+                <div class="glass-form" style="flex:1; display:flex; flex-direction:column; gap:8px;">
+                    <div class="form-group">
+                        <label>Tipe Rapor Evaluasi</label>
+                        <select id="input-rapor-jenis" disabled>
+                            <option value="PTS Semester 1">🏫 PTS Semester 1 (Ganjil)</option>
+                            <option value="PAS Semester 1">🎓 PAS Semester 1 (Ganjil)</option>
+                            <option value="PTS Semester 2">🏫 PTS Semester 2 (Genap)</option>
+                            <option value="PAT Semester 2">🏆 PAT Semester 2 (Kenaikan Kelas)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Kota & Tanggal Cetak</label>
+                        <input type="text" id="input-rapor-tanggal" placeholder="Contoh: Jakarta, 25 Juni 2026" disabled>
+                    </div>
+                    <div style="margin-top:auto;">
+                        <button type="button" id="btn-buat-rapor" class="btn-glass" style="background:#2D4262; font-weight:700; color:white; margin:0;" onclick="eksekusiSimpanRapor()" disabled>
+                            <i class="fas fa-plus-circle"></i> Buat Dokumen Rapor
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pane-right">
+            <h3 style="font-size:0.85rem; font-weight:800; color:#363237; margin-bottom:8px; border-bottom:1px solid #f1f5f9; padding-bottom:4px;">
+                <i class="fas fa-folder-open" style="color:#D09683;"></i> Arsip Dokumen Rapor
+            </h3>
+            <div class="binaan-scroll-box" style="flex:1;">
+                <ul class="collected-list" id="ul-arsip-rapor-siswa">
+                    <li style="border-left:3px solid #cbd5e1; color:#94a3b8; font-size:0.75rem;">Pilih siswa untuk memuat daftar arsip rapor.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-popup-batch-config" class="modal-overlay" style="z-index: 9999999;">
+    <div class="modal-box" style="max-width: 460px; text-align: left; background:#ffffff; padding:24px;">
+        <button type="button" class="close-btn" onclick="tutupPopupBatchConfig()"><i class="fas fa-times"></i></button>
+        <h2 style="color: #2D4262; font-size: 1.1rem; margin-bottom: 12px; font-weight:800;"><i class="fas fa-layer-group"></i> Cetak Bersamaan</h2>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 14px; max-height: 110px; overflow-y: auto;">
+            <label style="font-size: 0.68rem; font-weight: 800; color: #73605B; text-transform: uppercase; display:block; margin-bottom:4px;">Antrean Santri Terpilih:</label>
+            <ul id="lbl-batch-nama-siswa-list" style="padding-left: 14px; margin: 0; font-size: 0.78rem; color: #363237; font-weight: 700; line-height:1.4;"></ul>
+        </div>
+        <div class="glass-form">
+            <div class="form-group" style="margin-bottom: 8px;">
+                <label>Cocokkan Tipe Rapor</label>
+                <select id="batch-input-jenis">
+                    <option value="PTS Semester 1">🏫 PTS Semester 1 (Ganjil)</option>
+                    <option value="PAS Semester 1">🎓 PAS Semester 1 (Ganjil)</option>
+                    <option value="PTS Semester 2">🏫 PTS Semester 2 (Genap)</option>
+                    <option value="PAT Semester 2">🏆 PAT Semester 2 (Kenaikan Kelas)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label>Cocokkan Tanggal Pembuatan Harus Eksak</label>
+                <input type="text" id="batch-input-tanggal" placeholder="Contoh: Jakarta, 25 Juni 2026">
+            </div>
+            <button type="button" class="btn-glass" style="background: #2D4262; color: white; font-weight: 800; margin:0;" onclick="eksekusiValidasiDanCetakBatch()">
+                <i class="fas fa-shield-alt"></i> Validasi Kesamaan & Cetak
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-popup-print-rapor" class="modal-overlay" style="padding: 10px 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; overflow: hidden;">
+    <div class="rapor-zoom-toolbar no-print-area" style="display: flex; gap: 8px; background: #ffffff; padding: 6px 14px; border-radius: 30px; margin-bottom: 8px; box-shadow: 0 4px 20px rgba(54,50,55,0.12); border: 1px solid #cbd5e1; align-items: center; z-index: 10000000; flex-wrap: wrap;">
+        
+        <div id="nav-carousel-rapor" style="display: none; gap: 5px; align-items: center; background: #f1f5f9; padding: 2px 10px; border-radius: 20px; border: 1px solid #cbd5e1; margin-right: 4px;">
+            <button type="button" onclick="slideSebelumnya()" style="background: none; border: none; color: #2D4262; cursor: pointer; font-size: 0.8rem; padding: 2px 4px; outline:none;"><i class="fas fa-chevron-left"></i></button>
+            <span id="lbl-carousel-index" style="font-size: 0.72rem; font-weight: 800; color: #363237; min-width: 95px; text-align: center;">Siswa 1 dari 1</span>
+            <button type="button" onclick="slideBerikutnya()" style="background: none; border: none; color: #2D4262; cursor: pointer; font-size: 0.8rem; padding: 2px 4px; outline:none;"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+        <span style="font-size: 0.72rem; font-weight: 800; color: #363237; margin-right: 4px; text-transform: uppercase; letter-spacing: 0.5px;"><i class="fas fa-sliders-h"></i> Skala:</span>
+        <button type="button" class="btn-zoom-action" onclick="eksekusiZoomOut()" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #363237; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; outline:none;"><i class="fas fa-search-minus" style="font-size:0.7rem;"></i></button>
+        <span id="lbl-zoom-persen" style="font-size: 0.75rem; font-weight: 800; color: #2D4262; min-width: 40px; text-align: center;">100%</span>
+        <button type="button" class="btn-zoom-action" onclick="eksekusiZoomIn()" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #363237; border-radius: 50%; width: 24px; height: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; outline:none;"><i class="fas fa-search-plus" style="font-size:0.7rem;"></i></button>
+        
+        <div style="width: 1px; background: #e2e8f0; height: 16px; margin: 0 2px;"></div>
+        <button type="button" class="btn-glass-small" style="background: #73605B; color: white; padding: 3px 10px; font-size: 0.68rem; margin: 0; border-radius: 20px;" onclick="eksekusiFitLayar()"><i class="fas fa-expand"></i> Auto-Fit</button>
+        <button type="button" class="btn-glass-small" style="background: #2D4262; color: white; padding: 3px 10px; font-size: 0.68rem; margin: 0; border-radius: 20px;" onclick="window.print()"><i class="fas fa-print"></i> Cetak Dokumen</button>
+        <button type="button" class="btn-zoom-action" onclick="tutupPopupPrintRapor()" style="background: #fff1f2; border: 1px solid #fecdd3; color: #ef4444; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; outline:none;"><i class="fas fa-times" style="font-size:0.7rem;"></i></button>
+    </div>
+
+    <div id="rapor-viewport-container" class="viewport-print-scroll-wrapper" style="width: 100%; flex: 1; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 5px 0 40px 0; gap: 20px;">
+        </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/rapor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,243 @@
+<!-- app/templates/guru/dashboard_ringkasan.html -->
+{% extends "guru/dashboard_guru.html" %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/manajemen.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mutabaah.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_ringkasan.css') }}">
+
+<div class="manajemen-container single-page-viewport">
+    
+    <!-- 1. WADAH UTAMA ADS CAROUSEL (DIKUNCI 1/3 HALAMAN VIA CSS STRICT) -->
+    <div class="ads-carousel-space">
+        <div class="ads-carousel-slider">
+            <div class="ads-slide-item">
+                <i class="fas fa-bullhorn"></i> <span>Space Iklan Carousel (Kunci Ukuran 1/3 Ribbon Dashboard)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. BARU: KARTU SALAM MOTIVASI ISLAMI TERPADU (MERGE GREETING & INFO HALAQOH) -->
+    <div class="glass-panel islamic-greeting-motivation-card">
+        <div class="greeting-left-side">
+            <h2>Assalamualaikum, Ustadz/ah {{ session.username }} 👋</h2>
+            <p class="motivation-quote-text"><i class="fas fa-quote-left"></i> {{ kata_motivasi }} <i class="fas fa-quote-right"></i></p>
+        </div>
+        <div class="halaqoh-badge-right">
+            <div class="badge-icon-mosque"><i class="fas fa-mosque"></i></div>
+            <div class="badge-meta-text">
+                <span class="label-title">Halaqoh Aktif</span>
+                <span class="value-name">{{ user.nama_kelompok if user.nama_kelompok else '-' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. KOTAK EMPAT WIDGET STATISTIK UTAMA (GRID OVERVIEW COMPACT) -->
+    <div class="stats-summary-grid">
+        <div class="stat-card-widget widget-primary">
+            <div class="widget-icon-box"><i class="fas fa-users"></i></div>
+            <div class="widget-data-box">
+                <h4>Siswa Binaan</h4>
+                <div class="widget-counter-value">{{ stats.total_siswa if stats.total_siswa else 0 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card-widget widget-info">
+            <div class="widget-icon-box"><i class="fas fa-people-arrows"></i></div>
+            <div class="widget-data-box">
+                <h4>Siswa Inval</h4>
+                <div class="widget-counter-value">{{ stats.total_inval if stats.total_inval else 0 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card-widget widget-success">
+            <div class="widget-icon-box"><i class="fas fa-clipboard-check"></i></div>
+            <div class="widget-data-box">
+                <h4>Setoran Hari Ini</h4>
+                <div class="widget-counter-value">{{ stats.setoran_hari_ini if stats.setoran_hari_ini else 0 }}</div>
+            </div>
+        </div>
+
+        <div class="stat-card-widget widget-danger">
+            <div class="widget-icon-box"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="widget-data-box">
+                <h4>Radar Darurat</h4>
+                <div class="widget-counter-value">{{ stats.siswa_perhatian if stats.siswa_perhatian else 0 }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. WIDGET GRAFIK TREN HAFALAN & LEADERBOARD TOP 5 SANTRI (RESPONSIF SISA LAYER MONITOR) -->
+    <div class="split-dashboard-row dynamic-flex-grow-row">
+        <!-- Grafik Tren Hafalan Kelompok -->
+        <div class="dashboard-panel-left">
+            <div class="glass-panel explicit-inner-flex">
+                <h4 class="panel-section-title"><i class="fas fa-chart-line"></i> Grafik Tren Hafalan Kelompok Halaqoh (Akumulasi Ayat)</h4>
+                <div class="chart-container-wrapper">
+                    <canvas id="chartTrenHafalanRingkasan"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Peringkat Top 5 Hafalan Terbanyak -->
+        <div class="dashboard-panel-right">
+            <div class="glass-panel explicit-inner-flex">
+                <div class="leaderboard-header-inline">
+                    <h4><i class="fas fa-trophy" style="color: #eab308;"></i> Top 5 Hafalan Terbanyak</h4>
+                    <select id="filter-scope-top5" onchange="loadTop5RankingRingkasan()">
+                        <option value="kelompok">📊 Kelompok Sendiri</option>
+                        <option value="all">🌐 Semua Kelompok</option>
+                    </select>
+                </div>
+                <div class="leaderboard-table-scroll-area">
+                    <table class="rekap-table layout-fixed-table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: center; width: 45px;">Rank</th>
+                                <th style="text-align: left;">Nama Santri</th>
+                                <th style="text-align: center; width: 105px;">Jumlah Surat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-top5-ringkasan">
+                            <!-- Diisi secara dinamis oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- PENGADANG PINTAR: POPUP PROFIL INSTITUSI JIKA BARU PERTAMA LOGIN -->
+{% if buka_modal_institusi %}
+<div id="modal-institusi-interceptor" style="display:flex; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,23,42,0.7); z-index:99999; justify-content:center; align-items:center; padding:20px;">
+    <div class="glass-panel" style="background:#ffffff; width:100%; max-width:450px; padding:25px; border-radius:12px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.3); border:2px solid #4f46e5;">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <i class="fas fa-hotel" style="font-size: 2.5rem; color: #4f46e5; margin-bottom: 8px;"></i>
+            <h3 style="color:#1e293b; margin:0; font-size:1.15rem; font-weight:700;">Setup Profil Institusi Pengajar</h3>
+            <p style="font-size:0.75rem; color:#64748b; margin-top:3px;">Sesi login pertama terdeteksi. Silakan lengkapi identitas kelompok halaqoh Anda untuk membuka akses penuh dashboard ringkasan.</p>
+        </div>
+
+        <form action="{{ url_for('guru.update_profil') }}" method="POST" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="form-group" style="margin:0;">
+                <label style="font-size:0.75rem; font-weight:700; color:#475569; display:block; margin-bottom:4px;">Nama Kelompok Halaqoh (Wajib):</label>
+                <input type="text" name="nama_kelompok" required placeholder="Misal: Ali Bin Abi Thalib / Maryam" style="width:100%; padding:6px 10px; font-size:0.8rem; border:1px solid #cbd5e1; border-radius:6px; font-weight:600;">
+            </div>
+
+            <div class="form-group" style="margin:0;">
+                <label style="font-weight:700; font-size:0.75rem; color:#475569; display:block; margin-bottom:4px;">Alamat Email Kontak:</label>
+                <input type="email" name="email" value="{{ user.email if user.email else '' }}" placeholder="nama@sekolah.com" style="width:100%; padding:6px 10px; font-size:0.8rem; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div class="form-group" style="margin:0;">
+                <label style="font-weight:700; font-size:0.75rem; color:#475569; display:block; margin-bottom:4px;">Tanggal Mulai Mengajar:</label>
+                <input type="date" name="tanggal_mengajar" value="{{ user.tanggal_mengajar if user.tanggal_mengajar else '' }}" style="width:100%; padding:6px 10px; font-size:0.8rem; border:1px solid #cbd5e1; border-radius:6px;">
+            </div>
+
+            <div class="form-group" style="margin:0;">
+                <label style="font-weight:700; font-size:0.75rem; color:#475569; display:block; margin-bottom:4px;">Unggah Foto Profil:</label>
+                <input type="file" name="foto_profil" accept="image/*" style="font-size:0.75rem;">
+            </div>
+
+            <button type="submit" class="btn-glass" style="background:#4f46e5; color:#ffffff; font-weight:700; width:100%; padding:8px; margin-top:8px; border-radius:6px; font-size:0.8rem; border:none; cursor:pointer;">
+                <i class="fas fa-check-circle"></i> SIMPAN & BUKA DASHBOARD
+            </button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+        loadChartTrenRingkasan();
+        loadTop5RankingRingkasan();
+    }, 50);
+});
+
+let instanceChartTrenRingkasan = null;
+
+function loadChartTrenRingkasan() {
+    fetch('/api/analisis/grafik-hafalan?timeframe=hari&metric=ayat')
+    .then(res => res.json())
+    .then(data => {
+        const canvas = document.getElementById('chartTrenHafalanRingkasan');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (instanceChartTrenRingkasan) instanceChartTrenRingkasan.destroy();
+        
+        if (!data.labels || data.labels.length === 0) {
+            ctx.font = "12px sans-serif";
+            ctx.fillStyle = "#94a3b8";
+            ctx.textAlign = "center";
+            ctx.fillText("Belum ada data akumulasi tren hafalan.", canvas.width / 2, canvas.height / 2);
+            return;
+        }
+
+        const presetWarna = ['#4f46e5', '#eab308', '#ef4444', '#10b981', '#f97316', '#a855f7', '#06b6d4'];
+        const susunanDatasets = data.datasets.map((grupObj, idx) => {
+            const warnaLini = presetWarna[idx % presetWarna.length];
+            return {
+                label: `Grup ${grupObj.group_name}`,
+                data: grupObj.data,
+                borderColor: warnaLini,
+                backgroundColor: 'transparent',
+                borderWidth: 2.5,
+                tension: 0.15,
+                pointRadius: 2
+            };
+        });
+
+        instanceChartTrenRingkasan = new Chart(ctx, {
+            type: 'line',
+            data: { labels: data.labels, datasets: susunanDatasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 8, font: { size: 9, weight: '700' }, color: '#475569' } }
+                },
+                scales: { 
+                    y: { beginAtZero: true, ticks: { font: { size: 9 }, color: '#64748b' }, grid: { color: '#f1f5f9' } },
+                    x: { ticks: { font: { size: 9 }, color: '#64748b' }, grid: { display: false } }
+                }
+            }
+        });
+    });
+}
+
+function loadTop5RankingRingkasan() {
+    const scope = document.getElementById("filter-scope-top5").value;
+    const tbody = document.getElementById("tbody-top5-ringkasan");
+    if (!tbody) return;
+
+    fetch(`/api/analisis/ranking-siswa?scope=${scope}&limit=5&tipe=surah_terbanyak`)
+    .then(res => res.json())
+    .then(data => {
+        if (!data || data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:20px; color:#94a3b8; font-style:italic;">Belum ada riwayat peringkat siswa.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map((item, index) => {
+            const rankNum = index + 1;
+            let badgeMedal = `<span style="font-weight:700; color:#64748b;">${rankNum}</span>`;
+            if (rankNum === 1) badgeMedal = `<span style="background:#fef08a; color:#a16207; padding:2px 6px; border-radius:50%; font-weight:800; font-size:0.68rem;"><i class="fas fa-medal"></i> 1</span>`;
+            if (rankNum === 2) badgeMedal = `<span style="background:#e2e8f0; color:#475569; padding:2px 6px; border-radius:50%; font-weight:800; font-size:0.68rem;"><i class="fas fa-medal"></i> 2</span>`;
+            if (rankNum === 3) badgeMedal = `<span style="background:#ffedd5; color:#9a3412; padding:2px 6px; border-radius:50%; font-weight:800; font-size:0.68rem;"><i class="fas fa-medal"></i> 3</span>`;
+
+            return `
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="text-align:center; padding:5px 2px;">${badgeMedal}</td>
+                    <td style="padding:5px 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong style="color:#1e293b; font-size:0.75rem;">${item.nama}</strong></td>
+                    <td style="text-align:center; padding:5px 2px;"><span style="background:#e0f2fe; color:#0369a1; border:1px solid #bae6fd; padding:1px 5px; border-radius:4px; font-weight:800; font-size:0.7rem;">${item.kolom_metrik_utama} Surat</span></td>
+                </tr>
+            `;
+        }).join('');
+    });
+}
+</script>
+{% endblock %}

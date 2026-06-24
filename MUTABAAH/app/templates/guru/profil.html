@@ -1,0 +1,173 @@
+{% extends 'guru/dashboard_guru.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profil.css') }}">
+
+<section id="tab-profil" class="tab-content">
+    <h2 style="color: #0f172a; margin-bottom: 5px;">
+        <i class="fa-solid fa-id-card-clip" style="color: #0ea5e9; margin-right: 10px;"></i> Profil Pengajar
+    </h2>
+    <p style="color: #64748b; margin-bottom: 20px;">Kelola informasi institusional dan pengaturan keamanan akun Anda di sini.</p>
+    
+    <div class="mutabaah-grid">
+        
+        <div class="form-section glass-panel">
+            <h3 class="section-title"><i class="fa-solid fa-address-card"></i> Informasi Akun</h3>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div class="user-icon-circle" style="width: 100px; height: 100px; font-size: 40px; margin: 0 auto 15px auto; overflow: hidden; display: flex; justify-content: center; align-items: center; border-radius: 50%;">
+                    {% if user and user.foto_profil %}
+                        <img src="{{ url_for('static', filename='uploads/' + user.foto_profil) }}?v={{ range(1, 10000) | random }}" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="fa-solid fa-id-badge"></i>
+                    {% endif %}
+                </div>
+                
+                <h3 style="margin-bottom: 5px; color: #1e293b; font-size: 1.2rem;">{{ session.username }}</h3>
+                <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">{{ user.email if user and user.email else 'Belum mengatur email' }}</p>
+                
+                <div style="text-align: left; background: rgba(255, 255, 255, 0.4); padding: 15px; border-radius: 12px; margin-bottom: 25px; border: 1px solid rgba(0,0,0,0.05);">
+                    <p style="margin-bottom: 10px; font-size: 0.9rem; color: #475569;">
+                        <i class="fa-solid fa-calendar-check" style="color: #0ea5e9; width: 20px;"></i> 
+                        <strong>Mulai Mengajar:</strong> <br>
+                        <span style="padding-left: 25px;">{{ user.tanggal_mengajar if user and user.tanggal_mengajar else '-' }}</span>
+                    </p>
+                    <p style="font-size: 0.9rem; color: #475569;">
+                        <i class="fa-solid fa-graduation-cap" style="color: #0ea5e9; width: 20px;"></i> 
+                        <strong>Total Siswa Binaan:</strong> <br>
+                        <span style="padding-left: 25px;">{{ siswa_binaan | length }} Anak</span>
+                    </p>
+                </div>
+
+                <button type="button" class="btn-primary" id="btnBukaEdit">
+                    <i class="fa-solid fa-pen-to-square"></i> EDIT PROFIL
+                </button>
+            </div>
+
+            <div class="menu-divider" style="margin: 30px 0; border-top: 1px dashed rgba(239, 68, 68, 0.3);"></div>
+
+            <div style="background: rgba(239, 68, 68, 0.05); padding: 20px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.2); text-align: left;">
+                <h4 style="color: #dc2626; font-size: 14px; margin-bottom: 8px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Zona Bahaya
+                </h4>
+                <p style="color: #64748b; font-size: 13px; margin-bottom: 20px; line-height: 1.5;">
+                    Tindakan ini akan menghapus akun secara permanen beserta seluruh data pengawasan kelas Anda.
+                </p>
+                <button type="button" class="btn-primary btn-danger" id="btnBukaHapus">
+                    <i class="fa-solid fa-trash-can"></i> HAPUS AKUN SAYA
+                </button>
+            </div>
+        </div>
+
+        <div class="table-section glass-panel">
+            <h3 class="section-title"><i class="fa-solid fa-users-rectangle"></i> Data Siswa Binaan Anda</h3>
+            <p style="margin-bottom: 20px; font-size: 14px; color: #475569; line-height: 1.5;">
+                Berikut adalah daftar nama siswa yang berada di bawah pengawasan kelas Anda:
+            </p>
+            
+            <div style="overflow-x: auto;">
+                <table class="rekap-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Nama Siswa</th>
+                            <th>Kelas / Kelompok</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for siswa in siswa_binaan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td style="font-weight: 500;">{{ siswa.nama }}<br><small style="color:#888;">NISN: {{ siswa.nis_nisn or '-' }}</small></td>
+                            <td>
+                                <span style="background: rgba(14, 165, 233, 0.1); color: #0284c7; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                                    {{ siswa.kelas }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: #94a3b8; font-style: italic; padding: 25px;">
+                                <i class="fa-solid fa-folder-open" style="font-size: 24px; display: block; margin-bottom: 10px; opacity: 0.5;"></i>
+                                Belum ada siswa yang terdaftar di kelas Anda.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div id="modalEditProfil" class="modal-overlay">
+    <div class="modal-content glass-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="margin: 0; color: #1e293b; font-size: 1.2rem;">
+                <i class="fa-solid fa-id-card" style="color: #0ea5e9;"></i> Edit Profil Institusi
+            </h3>
+            <button type="button" class="close-btn" id="btnTutupEdit"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <form action="{{ url_for('guru.update_profil') }}" method="POST" enctype="multipart/form-data">
+            <div class="input-group" style="text-align: center; margin-bottom: 20px;">
+                <div class="user-icon-circle" style="width: 80px; height: 80px; font-size: 30px; margin: 0 auto 10px auto; overflow: hidden; display: flex; justify-content: center; align-items: center; border-radius: 50%; background: #f0f9ff; border: 2px solid #e0f2fe; position: relative;">
+                    <i id="ikonDefault" class="fa-solid fa-id-badge" style="color: #0284c7; {% if user and user.foto_profil %}display: none;{% endif %}"></i>
+                    <img id="previewFoto" src="{% if user and user.foto_profil %}{{ url_for('static', filename='uploads/' + user.foto_profil) }}?v={{ range(1, 10000) | random }}{% else %}#{% endif %}" alt="Foto Profil" style="width: 100%; height: 100%; object-fit: cover; {% if not (user and user.foto_profil) %}display: none;{% endif %}">
+                </div>
+                <label for="foto_profil" style="cursor: pointer; color: #0ea5e9; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px; justify-content: center; width: 100%;">
+                    <i class="fa-solid fa-camera"></i> Ubah Foto / Logo
+                </label>
+                <input type="file" id="foto_profil" name="foto_profil" accept="image/*" style="display: none;">
+            </div>
+
+            <div class="input-group">
+                <label>Alamat Email</label>
+                <input type="email" name="email" value="{{ user.email if user else '' }}" placeholder="contoh: guru@sekolah.com" required>
+            </div>
+
+            <div class="input-group">
+                <label>Tanggal Mulai Mengajar</label>
+                <input type="date" name="tanggal_mengajar" value="{{ user.tanggal_mengajar if user else '' }}" required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="margin-top: 10px;">
+                <i class="fa-solid fa-floppy-disk"></i> SIMPAN PERUBAHAN
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="modalHapusAkunEx" class="modal-overlay">
+    <div class="modal-content glass-panel" style="max-width: 420px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0; color: #dc2626; font-size: 1.15rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i> Konfirmasi Hapus Akun
+            </h3>
+            <button type="button" class="close-btn" id="btnTutupHapus"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div style="text-align: left; margin-bottom: 20px;">
+            <p style="color: #334155; font-size: 0.9rem; line-height: 1.5; margin-bottom: 15px;">
+                Untuk menghindari ketidaksengajaan, silakan ketik kalimat di bawah ini untuk mengonfirmasi penghapusan permanen:
+            </p>
+            <p style="background: rgba(239, 68, 68, 0.1); color: #dc2626; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-align: center; letter-spacing: 1px; user-select: none;">
+                HAPUS AKUN SAYA
+            </p>
+            <div class="input-group" style="margin-top: 15px;">
+                <input type="text" id="inputVerifikasiHapus" placeholder="Ketik kalimat di atas dengan huruf besar" style="margin-bottom: 0;">
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button type="button" class="btn-primary" id="btnBatalHapus" style="background: #94a3b8;">BATAL</button>
+            <button type="button" class="btn-primary btn-danger" id="btnEksekusiHapus" disabled style="opacity: 0.5; cursor: not-allowed;">
+                <i class="fa-solid fa-trash-can"></i> YA, HAPUS
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/profil.js') }}"></script>
+{% endblock %}
